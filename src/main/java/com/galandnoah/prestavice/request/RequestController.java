@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/requests")
+@RequestMapping("/api/v1/requests")
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "Requests", description = "Gestion des demandes de service (requests)")
