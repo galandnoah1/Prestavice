@@ -55,7 +55,7 @@ public class RequestController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping()
+    @GetMapping("/city")
     @PreAuthorize("hasRole('ROLE_ARTISAN)")
     @Operation(summary = "Récupérer les requêtes par ville")
     public ResponseEntity<Response<List<RequestResponse>>> getByCity(@RequestParam String city) {
@@ -73,7 +73,7 @@ public class RequestController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping()
+    @GetMapping("/service")
     @PreAuthorize("hasRole('ROLE_ARTISAN')")
     @Operation(summary = "Récupérer les requêtes par service")
     public ResponseEntity<Response<List<RequestResponse>>> getByService(@RequestParam String service) {
