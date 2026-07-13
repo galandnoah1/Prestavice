@@ -6,6 +6,7 @@ import com.galandnoah.prestavice.auth.dto.*;
 import com.galandnoah.prestavice.auth.entity.Role;
 import com.galandnoah.prestavice.auth.entity.User;
 import com.galandnoah.prestavice.auth.entity.UserRole;
+import com.galandnoah.prestavice.auth.mapper.UserMapper;
 import com.galandnoah.prestavice.auth.repository.RoleRepository;
 import com.galandnoah.prestavice.auth.repository.UserRepository;
 import com.galandnoah.prestavice.common.Response;
@@ -39,6 +40,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtUtils jwtUtils;
     private final ArtisanRepository artisanRepository;
+    private final UserMapper userMapper;
 
     @Transactional
     public Response<RegisterUserResponse> register(RegisterRequest request){
@@ -168,5 +170,94 @@ public class AuthService {
                 .responseCode(200)
                 .data(userResponse)
                 .build();
+    }
+
+    // GET ALL USERS
+    public Response<List<UserResponse>> getAllUsers() {
+        List<UserResponse> data = userRepository.findAll()
+                .stream()
+                .map(userMapper::toResponse)
+                .toList();
+
+        return Response.<List<UserResponse>>builder()
+                .responseCode(HttpStatus.OK.value())
+                .responseMessage("SUCCESS")
+                .data(data)
+                .totalData((long) data.size())
+                .build();
+    }
+
+    // GET USER BY ID
+    public Response<UserResponse> getUserById(UUID id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable"));
+
+        return Response.<UserResponse>builder()
+                .responseCode(HttpStatus.OK.value())
+                .responseMessage("SUCCESS")
+                .data(userMapper.toResponse(user))
+                .build();
+    }
+
+    // UPDATE USER (profil)
+    @Transactional
+    public Response<UserResponse> update(UUID id, UpdateUserRequest request) {
+        log.info("Mise à jour du profil utilisateur {}", id);
+
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable"));
+
+        if (request.getEmail() != null && !request.getEmail().equals(user.getEmail())
+                && userRepository.existsByEmail(request.getEmail())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cette email est déjà prise");
+        }
+
+        if (request.getFirstname() != null) user.setFirstname(request.getFirstname());
+        if (request.getLastname() != null) user.setLastname(request.getLastname());
+        if (request.getEmail() != null) user.setEmail(request.getEmail());
+
+        User updated = userRepository.save(user);
+        log.info("Utilisateur {} mis à jour avec succès", id);
+
+        return Response.<UserResponse>builder()
+                .responseCode(HttpStatus.OK.value())
+                .responseMessage("SUCCESS")
+                .data(userMapper.toResponse(updated))
+                .build();
+    }
+
+    // CHANGE PASSWORD
+    @Transactional
+    public void changePassword(UUID id, ChangePasswordRequest request) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable"));
+
+        if (!encoder.matches(request.getOldPassword(), user.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ancien mot de passe incorrect");
+        }
+
+        user.setPassword(encoder.encode(request.getNewPassword()));
+        userRepository.save(user);
+        log.info("Mot de passe modifié pour l'utilisateur {}", id);
+    }
+
+    // DEACTIVATE (soft delete)
+    @Transactional
+    public void deactivate(UUID id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable"));
+
+        user.setActive(false);
+        userRepository.save(user);
+        log.info("Utilisateur {} désactivé", id);
+    }
+
+    // DELETE (hard delete)
+    public void delete(UUID id) {
+        if (!userRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable");
+        }
+        userRepository.deleteById(id);
+        log.info("Utilisateur {} supprimé définitivement", id);
     }
 }
