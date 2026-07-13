@@ -3,15 +3,14 @@ package com.galandnoah.prestavice.artisan.service;
 import com.galandnoah.prestavice.artisan.dto.RegisterArtisanRequest;
 import com.galandnoah.prestavice.artisan.dto.RegisterArtisanResponse;
 import com.galandnoah.prestavice.artisan.entity.Artisan;
+import com.galandnoah.prestavice.artisan.mapper.ArtisanMapper;
 import com.galandnoah.prestavice.artisan.repository.ArtisanRepository;
 import com.galandnoah.prestavice.auth.dto.RegisterRequest;
-import com.galandnoah.prestavice.auth.dto.RegisterUserResponse;
 import com.galandnoah.prestavice.auth.entity.Role;
 import com.galandnoah.prestavice.auth.entity.User;
 import com.galandnoah.prestavice.auth.entity.UserRole;
 import com.galandnoah.prestavice.auth.repository.RoleRepository;
 import com.galandnoah.prestavice.auth.repository.UserRepository;
-import com.galandnoah.prestavice.auth.service.AuthService;
 import com.galandnoah.prestavice.common.Response;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +21,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -110,6 +111,49 @@ public class ArtisanService {
                 .data(response)
                 .responseCode(201)
                 .responseMessage("SUCCESS")
+                .build();
+    }
+
+    //GET ARTISAN BY CITY AND SERVICE
+    public Response<List<RegisterArtisanResponse>> getArtisanByCityAndService(String city, String service)
+    {
+        return Response.<List<RegisterArtisanResponse>>builder()
+                .responseMessage("SUCCESS")
+                .responseCode(200)
+                .data(
+                        artisanRepository.findByCityAndService(city, service)
+                                .stream()
+                                .map(ArtisanMapper::toResponse)
+                                .toList()
+                )
+                .build();
+    }
+
+    //GET ARTISAN BY ID
+    public Response<RegisterArtisanResponse> getArtisanById(UUID id)
+    {
+        Artisan artisan = artisanRepository.findById(id)
+                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Artisan Not Found"));
+
+        return Response.<RegisterArtisanResponse>builder()
+                .data(ArtisanMapper.toResponse(artisan))
+                .responseCode(200)
+                .responseMessage("SUCCESS")
+                .build();
+    }
+
+
+    public Response<List<RegisterArtisanResponse>> getAllArtisan()
+    {
+        return Response.<List<RegisterArtisanResponse>>builder()
+                .responseMessage("SUCCESS")
+                .responseCode(200)
+                .data(
+                        artisanRepository.findAll()
+                                .stream()
+                                .map(ArtisanMapper::toResponse)
+                                .toList()
+                )
                 .build();
     }
 }
