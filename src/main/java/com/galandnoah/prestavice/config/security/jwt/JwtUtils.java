@@ -1,5 +1,6 @@
 package com.galandnoah.prestavice.config.security.jwt;
 
+import com.galandnoah.prestavice.config.security.service.UserDetailsImpl;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -13,10 +14,10 @@ import java.util.Date;
 @Component
 @Slf4j
 public class JwtUtils {
-    @Value("${app.jwtSecret}")
+    @Value("${spring.jwt.secret}")
     private String jwtSecret;
 
-    @Value("${app.jwtExpirationMs}")
+    @Value("${spring.jwt.expirationMs}")
     private int jwtExpirationMs;
 
 
@@ -33,6 +34,10 @@ public class JwtUtils {
                 .setExpiration(new Date(System.currentTimeMillis() + jwtExpirationMs))
                 .signWith(key(), SignatureAlgorithm.HS256)
                 .compact();
+    }
+
+    public String generateJwtToken(UserDetailsImpl userPrincipal) {
+        return generateJwtToken(userPrincipal.getUsername());
     }
 
     public boolean validateJwtToken(String token) {

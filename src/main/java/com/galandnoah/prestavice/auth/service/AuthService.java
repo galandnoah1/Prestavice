@@ -1,0 +1,156 @@
+package com.galandnoah.prestavice.auth.service;
+
+import com.galandnoah.prestavice.auth.dto.*;
+import com.galandnoah.prestavice.auth.entity.Role;
+import com.galandnoah.prestavice.auth.entity.User;
+import com.galandnoah.prestavice.auth.entity.UserRole;
+import com.galandnoah.prestavice.auth.repository.RoleRepository;
+import com.galandnoah.prestavice.auth.repository.UserRepository;
+import com.galandnoah.prestavice.common.Response;
+import com.galandnoah.prestavice.config.security.jwt.JwtUtils;
+import com.galandnoah.prestavice.config.security.service.UserDetailsImpl;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class AuthService {
+    private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
+    private final PasswordEncoder encoder;
+    private final AuthenticationManager authenticationManager;
+    private final JwtUtils jwtUtils;
+
+    @Transactional
+    public Response<Object> register(RegisterRequest request){
+        log.info("Enregistrement d'un nouvel utilisateur avec pour email: {}", request.getEmail());
+            if (userRepository.existsByEmail(request.getEmail()))
+            {
+                log.warn("User with email already exist");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cette email est deja prise");
+            }
+
+            //Generate bcrypt password
+        String hashedPassword = encoder.encode(request.getPassword());
+
+            //Define User instance, then set new value
+        User user = User.builder()
+                .lastname(request.getLastname())
+                .firstname(request.getFirstname())
+                .password(hashedPassword)
+                .email(request.getEmail())
+                .isActive(true)
+                .build();
+
+        //Set default role to ROLE_USER
+        Role userRole = roleRepository.findByName(UserRole.ROLE_USER)
+                .orElseThrow(()-> new RuntimeException("Error: Role is not found"));
+
+        Set<Role> roles = new HashSet<>();
+        roles.add(userRole);
+        user.setRoles(roles);
+
+        if (request.getRole() != null && request.getRole() != UserRole.ROLE_USER)
+        {
+            Role role = roleRepository.findByName(request.getRole())
+                            .orElseThrow(()-> new RuntimeException("Error: Role is not found"));
+            roles.add(role);
+        }
+
+        // save user
+         User saved =    userRepository.save(user);
+
+            // return response DTO
+        RegisterUserResponse registerUserResponse = RegisterUserResponse.builder()
+                .lastname(saved.getLastname())
+                .firstname(saved.getFirstname())
+                .email(saved.getEmail())
+                .build();
+        log.info("New user registered with succcess");
+        return Response.builder()
+                .responseCode(200)
+                .responseMessage("SUCCESS")
+                .data(registerUserResponse)
+                .build();
+
+    }
+
+    @Transactional
+    public Response<Object> login(LoginRequest request)
+    {
+        //Check if User by Email exist
+        userRepository.findByEmail(request.getEmail())
+                .orElseThrow(()-> new RuntimeException("User not found please registered first"));
+
+        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword());
+        Authentication authentication = authenticationManager.authenticate(token);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        log.info("User logged in");
+        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+        String jwt = jwtUtils.generateJwtToken(userDetails);
+
+        List<String> roles = userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+
+        LoginResponse loginResponse = LoginResponse.builder()
+                .lastname(userDetails.getLastname())
+                .firstname(userDetails.getFirstname())
+                .accessToken(jwt)
+                .roles(roles)
+                .tokenType("Bearer")
+                .email(userDetails.getEmail())
+                .build();
+        return Response.builder()
+                .responseCode(200)
+                .responseMessage("SUCCESS")
+                .data(loginResponse)
+                .build();
+    }
+
+    @Transactional
+    public Response<Object> getUser()
+    {
+        Authentication authentication = SecurityContextHolder
+                .getContext()
+                .getAuthentication();
+
+        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+        UUID userId = userDetails.getId();
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Email not found"));
+
+        UserResponse userResponse = UserResponse.builder()
+                .id(user.getId())
+                .firstname(user.getFirstname())
+                .lastname(user.getLastname())
+                .email(user.getEmail())
+                .isActive(user.isActive())
+                .roles(user.getRoles().stream().map(Role::getName).toList())
+                .build();
+
+        return Response.builder()
+                .responseMessage("SUCCESS")
+                .responseCode(200)
+                .data(userResponse)
+                .build();
+    }
+}
