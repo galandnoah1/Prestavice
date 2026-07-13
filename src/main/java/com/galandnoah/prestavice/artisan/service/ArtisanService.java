@@ -2,6 +2,7 @@ package com.galandnoah.prestavice.artisan.service;
 
 import com.galandnoah.prestavice.artisan.dto.RegisterArtisanRequest;
 import com.galandnoah.prestavice.artisan.dto.RegisterArtisanResponse;
+import com.galandnoah.prestavice.artisan.dto.UpdateArtisanRequest;
 import com.galandnoah.prestavice.artisan.entity.Artisan;
 import com.galandnoah.prestavice.artisan.mapper.ArtisanMapper;
 import com.galandnoah.prestavice.artisan.repository.ArtisanRepository;
@@ -155,5 +156,45 @@ public class ArtisanService {
                                 .toList()
                 )
                 .build();
+    }
+
+    // UPDATE ARTISAN
+    @Transactional
+    public Response<RegisterArtisanResponse> update(UUID id, UpdateArtisanRequest request) {
+        log.info("Mise à jour de l'artisan {}", id);
+
+        Artisan artisan = artisanRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Artisan Not Found"));
+
+        if (request.getPhoneNumber() != null) {
+            artisan.setPhoneNumber(request.getPhoneNumber());
+        }
+        if (request.getCity() != null) {
+            artisan.setCity(request.getCity());
+        }
+        if (request.getService() != null) {
+            artisan.setService(request.getService());
+        }
+        if (request.getBio() != null) {
+            artisan.setBio(request.getBio());
+        }
+
+        Artisan updated = artisanRepository.save(artisan);
+        log.info("Artisan {} mis à jour avec succès", id);
+
+        return Response.<RegisterArtisanResponse>builder()
+                .responseCode(HttpStatus.OK.value())
+                .responseMessage("SUCCESS")
+                .data(ArtisanMapper.toResponse(updated))
+                .build();
+    }
+
+    // DELETE ARTISAN
+    public void delete(UUID id) {
+        if (!artisanRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Artisan Not Found");
+        }
+        artisanRepository.deleteById(id);
+        log.info("Artisan {} supprimé", id);
     }
 }
