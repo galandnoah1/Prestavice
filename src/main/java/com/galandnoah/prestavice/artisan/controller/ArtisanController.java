@@ -36,7 +36,6 @@ public class ArtisanController {
     }
 
 
-
     @GetMapping("/search")
     @Operation(summary = "Get artisan by city and town")
     public ResponseEntity<?> getArtisanByCityAndService(@Param("city") String city, @Param("service") String service)
