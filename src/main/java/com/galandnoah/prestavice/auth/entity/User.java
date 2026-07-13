@@ -1,5 +1,6 @@
 package com.galandnoah.prestavice.auth.entity;
 
+import com.galandnoah.prestavice.artisan.entity.Artisan;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

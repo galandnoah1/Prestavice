@@ -1,5 +1,7 @@
 package com.galandnoah.prestavice.auth.service;
 
+import com.galandnoah.prestavice.artisan.entity.Artisan;
+import com.galandnoah.prestavice.artisan.repository.ArtisanRepository;
 import com.galandnoah.prestavice.auth.dto.*;
 import com.galandnoah.prestavice.auth.entity.Role;
 import com.galandnoah.prestavice.auth.entity.User;
@@ -9,7 +11,6 @@ import com.galandnoah.prestavice.auth.repository.UserRepository;
 import com.galandnoah.prestavice.common.Response;
 import com.galandnoah.prestavice.config.security.jwt.JwtUtils;
 import com.galandnoah.prestavice.config.security.service.UserDetailsImpl;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,9 +38,10 @@ public class AuthService {
     private final PasswordEncoder encoder;
     private final AuthenticationManager authenticationManager;
     private final JwtUtils jwtUtils;
+    private final ArtisanRepository artisanRepository;
 
     @Transactional
-    public Response<Object> register(RegisterRequest request){
+    public Response<RegisterUserResponse> register(RegisterRequest request){
         log.info("Enregistrement d'un nouvel utilisateur avec pour email: {}", request.getEmail());
             if (userRepository.existsByEmail(request.getEmail()))
             {
@@ -84,7 +86,7 @@ public class AuthService {
                 .email(saved.getEmail())
                 .build();
         log.info("New user registered with succcess");
-        return Response.builder()
+        return Response.<RegisterUserResponse>builder()
                 .responseCode(200)
                 .responseMessage("SUCCESS")
                 .data(registerUserResponse)
@@ -138,11 +140,25 @@ public class AuthService {
         User user = userRepository.findById(userId)
                 .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Email not found"));
 
+        Artisan artisan = null;
+
+
+        if (user.getRoles().stream().toList().contains(roleRepository.findByName(UserRole.ROLE_ARTISAN).orElseThrow(()-> new RuntimeException("Role not found"))))
+        {
+            artisan = artisanRepository.findByUser(user)
+                    .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Aucun compte artisan associé"));
+        }
+
         UserResponse userResponse = UserResponse.builder()
                 .id(user.getId())
                 .firstname(user.getFirstname())
                 .lastname(user.getLastname())
                 .email(user.getEmail())
+                .phoneNumber(artisan != null ? artisan.getPhoneNumber() : null)
+                .city(artisan != null ? artisan.getCity() : null)
+                .service(artisan != null ? artisan.getService() : null)
+                .bio(artisan != null ? artisan.getBio() : null)
+                .isCertified(artisan != null ?artisan.getIsCertified() : null)
                 .isActive(user.isActive())
                 .roles(user.getRoles().stream().map(Role::getName).toList())
                 .build();
