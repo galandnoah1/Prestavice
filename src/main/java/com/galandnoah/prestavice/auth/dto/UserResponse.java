@@ -17,6 +17,7 @@ import java.util.UUID;
 @Builder
 public class UserResponse {
     private UUID id;
+    private UUID artisanId;
     private String lastname;
     private String firstname;
     private String email;

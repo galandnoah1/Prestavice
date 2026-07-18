@@ -35,6 +35,7 @@ public class AuthController {
     @Operation(summary = "Login")
     @PostMapping("/login")
     public ResponseEntity<Object> login(@Valid @RequestBody LoginRequest request) {
+        log.info("POST /api/v1/auth/login");
         return ResponseEntity.ok(authService.login(request));
     }
 

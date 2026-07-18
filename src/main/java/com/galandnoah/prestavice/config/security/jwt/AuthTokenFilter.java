@@ -29,6 +29,11 @@ public class AuthTokenFilter extends OncePerRequestFilter {
     protected void doFilterInternal(@NonNull  HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull FilterChain filterChain) throws ServletException, IOException {
         try
         {
+            String path = request.getServletPath();
+            if (path.startsWith("/swagger-ui") || path.startsWith("/v3/api-docs")) {
+                filterChain.doFilter(request, response);
+                return;
+            }
             String jwt = parseJwt(request);
             if(jwt != null && jwtUtils.validateJwtToken(jwt))
             {

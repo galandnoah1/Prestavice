@@ -101,7 +101,7 @@ public class AuthService {
     {
         //Check if User by Email exist
         userRepository.findByEmail(request.getEmail())
-                .orElseThrow(()-> new RuntimeException("User not found please registered first"));
+                .orElseThrow(()-> new RuntimeException("Adresse e-mail introuvable, veuillez vous inscrire"));
 
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword());
         Authentication authentication = authenticationManager.authenticate(token);
@@ -153,6 +153,7 @@ public class AuthService {
 
         UserResponse userResponse = UserResponse.builder()
                 .id(user.getId())
+                .artisanId(artisan != null ? artisan.getId() : null)
                 .firstname(user.getFirstname())
                 .lastname(user.getLastname())
                 .email(user.getEmail())

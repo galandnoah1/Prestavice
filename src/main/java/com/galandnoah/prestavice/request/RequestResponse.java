@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.sql.Timestamp;
 import java.util.UUID;
 
 
@@ -14,6 +15,7 @@ import java.util.UUID;
 @NoArgsConstructor
 public class RequestResponse {
     private String description;
+    private String title;
     private String service;
     private String city;
     private String address;
@@ -22,4 +24,5 @@ public class RequestResponse {
     private UUID id;
     private UUID userId;
     private String username;
+    private Timestamp createdAt;
 }

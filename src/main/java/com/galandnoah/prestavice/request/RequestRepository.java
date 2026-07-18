@@ -9,7 +9,7 @@ import java.util.UUID;
 
 @Repository
 public interface RequestRepository extends JpaRepository<Request, UUID> {
-    Optional<Request> findByCityAndService(String city, String service);
+    List<Request> findByCityAndService(String city, String service);
     Optional<Request> findByCity(String city);
     Optional<Request> findByService(String service);
     List<Request> findByUserId(UUID userId);

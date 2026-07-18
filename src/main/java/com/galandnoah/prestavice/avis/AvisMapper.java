@@ -35,11 +35,17 @@ public class AvisMapper {
     }
 
     public AvisResponse toResponse(Avis avis) {
+        Artisan artisan = avis.getArtisan();
+        User artisanUser = artisan.getUser();
+
         return AvisResponse.builder()
                 .id(avis.getId())
                 .rating(avis.getRating())
                 .comment(avis.getComment())
-                .artisanId(avis.getArtisan().getId())
+                .artisanId(artisan.getId())
+                .artisanFirstname(artisanUser.getFirstname())
+                .artisanLastname(artisanUser.getLastname())
+                .artisanService(artisan.getService())
                 .userId(avis.getUser().getId())
                 .username(avis.getUser().getFirstname() + " " + avis.getUser().getLastname())
                 .createdAt(avis.getCreatedAt())

@@ -3,10 +3,7 @@ package com.galandnoah.prestavice.request;
 
 import com.galandnoah.prestavice.auth.entity.User;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -17,13 +14,15 @@ import java.util.UUID;
 @Table(name = "requests")
 @AllArgsConstructor
 @NoArgsConstructor
-@Data
+@Setter
+@Getter
 @Builder
 public class Request {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+    private String title;
     private String description;
     private String service;
     private String city;
@@ -34,7 +33,7 @@ public class Request {
     @Column(name = "is_active")
     private Boolean isActive;
 
-    @OneToOne()
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
 

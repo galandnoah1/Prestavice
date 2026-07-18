@@ -14,6 +14,7 @@ import java.util.UUID;
 @NoArgsConstructor
 public class CreateRequest {
     private UUID userId;
+    private String title;
     private String description;
     private String service;
     private String city;

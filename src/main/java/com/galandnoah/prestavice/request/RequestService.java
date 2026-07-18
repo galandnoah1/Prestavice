@@ -1,10 +1,14 @@
 package com.galandnoah.prestavice.request;
 
 import com.galandnoah.prestavice.auth.repository.UserRepository;
+import com.galandnoah.prestavice.common.security.SecurityUtils;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
@@ -27,6 +31,7 @@ public class RequestService {
     }
 
     // GET REQUEST BY CITY AND SERVICE
+    @Transactional
     public List<RequestResponse> getRequestByCityAndService(String city, String service) {
         return requestRepository.findByCityAndService(city, service)
                 .stream()
@@ -91,10 +96,28 @@ public class RequestService {
     }
 
     // GET REQUEST PER USER
+    @Transactional
     public List<RequestResponse> getRequestPerUser(UUID userId) {
         return requestRepository.findByUserId(userId)
                 .stream()
                 .map(requestMapper::toResponse)
                 .toList();
+    }
+
+    @Transactional
+    public RequestResponse markAsCompleted(UUID id) {
+        Request request = requestRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Requête introuvable avec l'id : " + id));
+
+        UUID currentUserId = SecurityUtils.getCurrentUserId();
+        if (!request.getUser().getId().equals(currentUserId) && !SecurityUtils.isAdmin()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Vous ne pouvez modifier que vos propres requêtes");
+        }
+
+        request.setIsActive(false);
+        Request updated = requestRepository.save(request);
+        log.info("Requête {} marquée comme terminée", id);
+
+        return requestMapper.toResponse(updated);
     }
 }

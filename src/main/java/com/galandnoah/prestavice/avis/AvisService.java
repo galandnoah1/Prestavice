@@ -46,6 +46,7 @@ public class AvisService {
                 .build();
     }
     // GET AVIS BY ARTISAN
+    @Transactional
     public Response<List<AvisResponse>> getByArtisan(UUID artisanId) {
         List<AvisResponse> data = avisRepository.findByArtisanId(artisanId)
                 .stream()
@@ -61,6 +62,7 @@ public class AvisService {
     }
 
     // GET AVIS BY USER
+    @Transactional
     public Response<List<AvisResponse>> getByUser(UUID userId) {
         List<AvisResponse> data = avisRepository.findByUserId(userId)
                 .stream()

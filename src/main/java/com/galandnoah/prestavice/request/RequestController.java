@@ -178,4 +178,20 @@ public class RequestController {
 
         return ResponseEntity.ok(response);
     }
+
+    @PatchMapping("/{id}/complete")
+    @Operation(summary = "Marquer une requête comme terminée")
+    public ResponseEntity<Response<RequestResponse>> markAsCompleted(@PathVariable UUID id) {
+        log.info("PATCH /api/v1/requests/{}/complete - marquage comme terminée", id);
+
+        RequestResponse data = requestService.markAsCompleted(id);
+
+        Response<RequestResponse> response = Response.<RequestResponse>builder()
+                .responseCode(HttpStatus.OK.value())
+                .responseMessage("Requête marquée comme terminée")
+                .data(data)
+                .build();
+
+        return ResponseEntity.ok(response);
+    }
 }

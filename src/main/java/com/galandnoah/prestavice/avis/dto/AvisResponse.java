@@ -17,6 +17,9 @@ public class AvisResponse {
     private Integer rating;
     private String comment;
     private UUID artisanId;
+    private String artisanFirstname;
+    private String artisanLastname;
+    private String artisanService;
     private UUID userId;
     private String username;
     private Timestamp createdAt;

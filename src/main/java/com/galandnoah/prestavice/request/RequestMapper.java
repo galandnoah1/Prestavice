@@ -19,6 +19,7 @@ public class RequestMapper {
                 .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
         return Request.builder()
+                .title(request.getTitle())
                 .description(request.getDescription())
                 .service(request.getService())
                 .city(request.getCity())
@@ -33,12 +34,14 @@ public class RequestMapper {
 
         return RequestResponse.builder()
                 .id(request.getId())
+                .title(request.getTitle())
                 .description(request.getDescription())
                 .service(request.getService())
                 .city(request.getCity())
                 .address(request.getAddress())
                 .toCall(request.getToCall())
                 .isActive(request.getIsActive())
+                .createdAt(request.getCreatedAt())
                 .userId(request.getUser() != null ? request.getUser().getId() : null)
                 .username(request.getUser() != null ? request.getUser().getFirstname() + " " + request.getUser().getLastname() : null)
                 .build();
