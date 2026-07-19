@@ -58,7 +58,7 @@ public class WebSecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth ->
                         auth.requestMatchers("/api/v1/auth/**", "/api/v1/artisans/**",  "/swagger-ui/**",
-                                        "/swagger-ui.html","api/v1/avis/**",
+                                        "/swagger-ui.html","/api/v1/avis/**",
                                         "/v3/api-docs/**", "/api/v1/cities", "/api/v1/services")
                                 .permitAll()
 
