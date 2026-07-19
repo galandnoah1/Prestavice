@@ -3,9 +3,9 @@ spring:
     name: prestavice
 
   datasource:
-    url: jdbc:postgresql://ep-winter-mouse-asp1ao2k-pooler.c-4.eu-central-1.aws.neon.tech/prestavice_db?sslmode=require&channel_binding=require
-    username: neondb_owner
-    password: npg_4mfiC1LTtDMs
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   Hikari:
@@ -26,7 +26,7 @@ spring:
     open-in-view: false
 
   jwt:
-    secret: q23a4s5d08de645d5s7723dghxvgir3948ffdrs412a33s3ass6a6dc77shh8374775757fhfl0bspv83ud887f7s89a9s8989z89c849dshihhajszmfsml44d66e6zfwq7d
+    secret: ${JWT_SECRET}
     expirationMs: 900000
 server:
   port: 8082
